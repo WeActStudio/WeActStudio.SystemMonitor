@@ -96,11 +96,17 @@ for hardware in handle.Hardware:
         logger.info("Found Network interface: %s" % hardware.Name)
 
 
+_last_update_time = {}
+
 def get_hw_and_update(hwtype: Hardware.HardwareType, name: str = None) -> Hardware.Hardware:
+    now = time.time()
     for hardware in handle.Hardware:
         if hardware.HardwareType == hwtype:
             if (name and hardware.Name == name) or name is None:
-                hardware.Update()
+                dev_key = str(hardware.Identifier)
+                if now - _last_update_time.get(dev_key, 0) >= 0.5:
+                    hardware.Update()
+                    _last_update_time[dev_key] = now
                 return hardware
     return None
 
